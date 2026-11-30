@@ -408,7 +408,7 @@ sub rmtree {
         $paths = [@_];
     }
 
-    $data->{prefix} = '';
+    $data->{prefix} = [];
     $data->{depth}  = 0;
 
     my @clean_path;
@@ -471,10 +471,15 @@ sub _rmtree {
         # filename, anchored from the directory being unlinked (as
         # opposed to being truly canonical, anchored from the root (/).
 
-        my $canon =
-          $data->{prefix}
-          ? File::Spec->catfile( $data->{prefix}, $root )
-          : $root;
+        # built only when a message needs it: keeping a copy of the whole
+        # path at every level costs memory quadratic in the tree's depth
+        my $name  = $root;
+        my $canon = sub {
+            local $!;
+            @{ $data->{prefix} }
+              ? File::Spec->catfile( @{ $data->{prefix} }, $name )
+              : $name;
+        };
 
         my ( $ldev, $lino, $perm ) = ( lstat $root )[ 0, 1, 2 ]
           or next ROOT_DIR;
@@ -507,27 +512,27 @@ sub _rmtree {
                       )
                     {
                         _error( $data,
-                            "cannot make child directory read-write-exec", $canon );
+                            "cannot make child directory read-write-exec", $canon->() );
                         next ROOT_DIR;
                     }
                     close $root_fh;
                 }
                 if ( !chdir($root) ) {
-                    _error( $data, "cannot chdir to child", $canon );
+                    _error( $data, "cannot chdir to child", $canon->() );
                     next ROOT_DIR;
                 }
             }
 
             my ( $cur_dev, $cur_inode, $perm ) = ( stat $curdir )[ 0, 1, 2 ]
               or do {
-                _error( $data, "cannot stat current working directory", $canon );
+                _error( $data, "cannot stat current working directory", $canon->() );
                 next ROOT_DIR;
               };
 
             if (_NEED_STAT_CHECK) {
                 ( $ldev eq $cur_dev and $lino eq $cur_inode )
                   or _croak(
-"directory $canon changed before chdir, expected dev=$ldev ino=$lino, actual dev=$cur_dev ino=$cur_inode, aborting."
+"directory " . $canon->() . " changed before chdir, expected dev=$ldev ino=$lino, actual dev=$cur_dev ino=$cur_inode, aborting."
                   );
             }
 
@@ -547,14 +552,14 @@ sub _rmtree {
                 )
               )
             {
-                _error( $data, "cannot make directory read+writeable", $canon );
+                _error( $data, "cannot make directory read+writeable", $canon->() );
                 $nperm = $perm;
             }
 
             my $d;
             $d = gensym() if $] < 5.006;
             if ( !opendir $d, $curdir ) {
-                _error( $data, "cannot opendir", $canon );
+                _error( $data, "cannot opendir", $canon->() );
                 @files = ();
             }
             else {
@@ -582,22 +587,24 @@ sub _rmtree {
 
                 # remove the contained files before the directory itself
                 my $narg = {%$data};
-                @{$narg}{qw(device inode cwd prefix depth)} =
-                  ( $cur_dev, $cur_inode, $updir, $canon, $data->{depth} + 1 );
+                @{$narg}{qw(device inode cwd depth)} =
+                  ( $cur_dev, $cur_inode, $updir, $data->{depth} + 1 );
+                push @{ $data->{prefix} }, $name;
                 $count += _rmtree( $narg, \@files );
+                pop @{ $data->{prefix} };
             }
 
             # restore directory permissions of required now (in case the rmdir
             # below fails), while we are still in the directory and may do so
             # without a race via '.'
             if ( $nperm != $perm and not chmod( $perm, $curdir ) ) {
-                _error( $data, "cannot reset chmod", $canon );
+                _error( $data, "cannot reset chmod", $canon->() );
             }
 
             # don't leave the client code in an unexpected directory
             chdir( $data->{cwd} )
               or
-              _croak("cannot chdir to $data->{cwd} from $canon: $!, aborting.");
+              _croak( "cannot chdir to $data->{cwd} from " . $canon->() . ": $!, aborting." );
 
             # ensure that a chdir upwards didn't take us somewhere other
             # than we expected (see CVE-2002-0435)
@@ -609,7 +616,7 @@ sub _rmtree {
             if (_NEED_STAT_CHECK) {
                 ( $data->{device} eq $cur_dev and $data->{inode} eq $cur_inode )
                   or _croak(  "previous directory $data->{cwd} "
-                            . "changed before entering $canon, "
+                            . "changed before entering " . $canon->() . ", "
                             . "expected dev=$ldev ino=$lino, "
                             . "actual dev=$cur_dev ino=$cur_inode, aborting."
                   );
@@ -625,7 +632,7 @@ sub _rmtree {
                     next ROOT_DIR;
                 }
                 if ( _FORCE_WRITABLE and !chmod $perm | oct '700', $root ) {
-                    _error( $data, "cannot make directory writeable", $canon );
+                    _error( $data, "cannot make directory writeable", $canon->() );
                 }
                 print "rmdir $root\n" if $data->{verbose};
                 if ( rmdir $root ) {
@@ -633,7 +640,7 @@ sub _rmtree {
                     ++$count;
                 }
                 else {
-                    _error( $data, "cannot remove directory", $canon );
+                    _error( $data, "cannot remove directory", $canon->() );
                     if (
                         _FORCE_WRITABLE
                         && !chmod( $perm,
@@ -645,7 +652,7 @@ sub _rmtree {
                             $data,
                             sprintf( "cannot restore permissions to 0%o",
                                 $perm ),
-                            $canon
+                            $canon->()
                         );
                     }
                 }
@@ -676,9 +683,9 @@ sub _rmtree {
                 and $nperm != $perm
                 and not chmod $nperm, $root )
             {
-                _error( $data, "cannot make file writeable", $canon );
+                _error( $data, "cannot make file writeable", $canon->() );
             }
-            print "unlink $canon\n" if $data->{verbose};
+            print "unlink " . $canon->() . "\n" if $data->{verbose};
 
             # delete all versions under VMS
             for ( ; ; ) {
@@ -686,11 +693,11 @@ sub _rmtree {
                     push @{ ${ $data->{result} } }, $root if $data->{result};
                 }
                 else {
-                    _error( $data, "cannot unlink file", $canon );
+                    _error( $data, "cannot unlink file", $canon->() );
                     _FORCE_WRITABLE and chmod( $perm, $root )
                       or _error( $data,
                         sprintf( "cannot restore permissions to 0%o", $perm ),
-                        $canon );
+                        $canon->() );
                     last;
                 }
                 ++$count;
