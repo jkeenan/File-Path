@@ -39,6 +39,19 @@ BEGIN {
   # Unix-like systems need to stat each directory in order to detect
   # race condition. MS-Windows is immune to this particular attack.
   *_NEED_STAT_CHECK = !(_IS_MSWIN32()) ? sub () { 1 } : sub () { 0 };
+
+  # Flags for opening a directory without following a symlink or blocking
+  # on a FIFO; Fcntl constants this platform does not define are left out.
+  my $flags = 0;
+  local ( $@, $SIG{__DIE__} );
+  if ( eval { require Fcntl; 1 } ) {
+    for my $name (qw(O_RDONLY O_NONBLOCK O_NOFOLLOW O_DIRECTORY)) {
+      no strict 'refs';
+      my $value = eval { &{"Fcntl::$name"}() };
+      $flags |= $value if $value;
+    }
+  }
+  *_OPEN_DIR_FLAGS = do { my $f = $flags; sub () { $f } };
 }
 
 sub _carp {
@@ -197,10 +210,22 @@ sub _mkpath {
         print "mkdir $path\n" if $data->{verbose};
         if ( mkdir( $path, $data->{mode} ) ) {
             push( @created, $path );
+            my $target = $path;
+            if ( exists $data->{owner} or exists $data->{chmod} ) {
+                # change the directory just created, not whatever $path
+                # names by now
+                $target = _open_created_dir($path);
+                if ( !defined $target ) {
+                    _error( $data,
+                        "Cannot change ownership or permissions of $path: not the directory just created"
+                    );
+                    next;
+                }
+            }
             if ( exists $data->{owner} ) {
 
                 # NB: $data->{group} guaranteed to be set during initialisation
-                if ( !chown $data->{owner}, $data->{group}, $path ) {
+                if ( !chown $data->{owner}, $data->{group}, $target ) {
                     _error( $data,
                         "Cannot change ownership of $path to $data->{owner}:$data->{group}"
                     );
@@ -210,7 +235,7 @@ sub _mkpath {
                 # Coverage note:  It's not clear how we would trigger the next
                 # 'if' block.  Failure of 'chmod' might first result in a
                 # system error: "Permission denied".
-                if ( !chmod $data->{chmod}, $path ) {
+                if ( !chmod $data->{chmod}, $target ) {
                     _error( $data,
                         "Cannot change permissions of $path to $data->{chmod}" );
                 }
@@ -242,6 +267,48 @@ sub _mkpath {
         }
     }
     return @created;
+}
+
+# Open the directory just created at $path without following a symlink and
+# return the handle if it is still the entry at $path, or undef if not.
+# Where a directory cannot be opened and changed through a handle, or was
+# created without read permission and is still our own directory, return
+# $path itself.
+sub _open_created_dir {
+    my $path = shift;
+
+    require Config;
+    return $path
+      if _IS_MSWIN32
+      or _IS_VMS
+      or $] < 5.008008
+      or !$Config::Config{d_fchmod}
+      or !$Config::Config{d_fchown};
+
+    my $fh;
+    if ( !sysopen( $fh, $path, _OPEN_DIR_FLAGS ) ) {
+        my $err    = $! + 0;
+        my $eacces =
+          do { local ( $@, $SIG{__DIE__} ); eval { require Errno; Errno::EACCES() } };
+        my @st     = lstat $path;
+        return $path
+          if defined $eacces
+          and $err == $eacces
+          and @st
+          and !-l _
+          and -d _
+          and $st[4] == $>;
+        $! = $err;
+        return;
+    }
+    my ( $dev, $ino ) = ( stat $fh )[ 0, 1 ];
+    my $is_dir = -d _;
+    my ( $ldev, $lino ) = ( lstat $path )[ 0, 1 ];
+    if ( !$is_dir or !defined $ldev or $dev != $ldev or $ino != $lino ) {
+        $! = 0;
+        return;
+    }
+    return $fh;
 }
 
 sub remove_tree {
