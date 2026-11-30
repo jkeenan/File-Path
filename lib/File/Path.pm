@@ -204,7 +204,27 @@ sub _mkpath {
         my $parent = File::Basename::dirname($path);
         # Coverage note:  It's not clear how we would test the condition:
         # '-d $parent or $path eq $parent'
+        $! = 0;
         unless ( -d $parent or $path eq $parent ) {
+            # a parent too long to look up cannot be created either; stop
+            # here rather than recursing once per path component
+            my ( $err, $e1 ) = ( $! + 0, "$^E" );
+            my $toolong = do {
+                local ( $@, $SIG{__DIE__} );
+                eval { require Errno; Errno::ENAMETOOLONG() };
+            };
+            if ( defined $toolong and $err == $toolong ) {
+                $! = $err;
+                my $e = "$!";
+                $e .= "; $e1" if $e ne $e1;
+                if ( $data->{error} ) {
+                    push @{ ${ $data->{error} } }, { $path => $e };
+                }
+                else {
+                    _croak("mkdir $path: $e");
+                }
+                next;
+            }
             push( @created, _mkpath( $data, [$parent] ) );
         }
         print "mkdir $path\n" if $data->{verbose};
