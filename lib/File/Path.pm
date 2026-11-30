@@ -495,7 +495,7 @@ sub _rmtree {
                 # This uses fchmod to avoid traversing outside of the proper
                 # location (CVE-2017-6512)
                 my $root_fh;
-                if (open($root_fh, '<', $root)) {
+                if (sysopen($root_fh, $root, _OPEN_DIR_FLAGS)) { # never block
                     my ($fh_dev, $fh_inode) = (stat $root_fh )[0,1];
                     $perm &= oct '7777';
                     my $nperm = $perm | oct '700';
