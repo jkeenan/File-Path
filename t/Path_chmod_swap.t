@@ -5,6 +5,7 @@ use File::Spec::Functions;
 
 # Replace the directory make_path has just created with a symlink, as a
 # user who can write the parent directory could between mkdir and chmod.
+
 my ( $slot, $victim );
 BEGIN {
     *CORE::GLOBAL::mkdir = sub {

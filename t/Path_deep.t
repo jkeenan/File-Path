@@ -81,4 +81,5 @@ remove_tree($tmp_base);
             "removed ok",
         );
     }
+    remove_tree($tmp_base);
 }

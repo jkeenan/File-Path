@@ -50,4 +50,5 @@ remove_tree($tmp_base);
     }
 
     undef $err;
+    remove_tree($tmp_base);
 }
