@@ -38,8 +38,8 @@ remove_tree($tmp_base);
     is( scalar @{$err}, 1, 'one error for an over-long path' );
     ok( !-e catdir( $tmp_base, 'a' ), 'nothing created for an over-long path' );
     SKIP: {
-        my ($hwm) = `grep VmHWM /proc/$$/status 2>/dev/null` =~ /(\d+)/;
         skip "Not Linux", 1 unless $^O eq 'linux';
+        my ($hwm) = `grep VmHWM /proc/$$/status 2>/dev/null` =~ /(\d+)/;
         my $msg = sprintf "%s peak RSS %d MiB, %.0f s CPU\n", $@
             ? "croaked,"
             : "ok,", $hwm/1024, (times)[0];
