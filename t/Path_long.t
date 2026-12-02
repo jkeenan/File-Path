@@ -37,14 +37,17 @@ remove_tree($tmp_base);
     make_path( $long, { error => \my $err } );
     is( scalar @{$err}, 1, 'one error for an over-long path' );
     ok( !-e catdir( $tmp_base, 'a' ), 'nothing created for an over-long path' );
-    my ($hwm) = `grep VmHWM /proc/$$/status` =~ /(\d+)/;
-    my $msg = sprintf "%s peak RSS %d MiB, %.0f s CPU\n", $@
-        ? "croaked,"
-        : "ok,", $hwm/1024, (times)[0];
-    like( $msg,
-        qr/^ok,\speak\sRSS/,
-        "peak RSS ok"
-    );
+    SKIP: {
+        my ($hwm) = `grep VmHWM /proc/$$/status 2>/dev/null` =~ /(\d+)/;
+        skip "Not Linux", 1 unless $^O eq 'linux';
+        my $msg = sprintf "%s peak RSS %d MiB, %.0f s CPU\n", $@
+            ? "croaked,"
+            : "ok,", $hwm/1024, (times)[0];
+        like( $msg,
+            qr/^ok,\speak\sRSS/,
+            "peak RSS ok"
+        );
+    }
 
     undef $err;
 }
