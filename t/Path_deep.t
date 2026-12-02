@@ -5,7 +5,6 @@ use lib './t';
 use FilePathTest qw(_run_for_verbose _verbose_expected);
 use File::Path qw(make_path remove_tree);
 use File::Spec::Functions;
-#use Data::Dumper;
 
 my $tmp_base = catdir(
     curdir(),

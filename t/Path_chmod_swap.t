@@ -1,6 +1,16 @@
 use strict;
-use Test::More;
 use Config;
+BEGIN {
+    use Test::More;
+    plan skip_all => 'symlinks not available' unless $Config{d_symlink};
+    plan skip_all => 'chmod and chown are applied by name on this platform'
+        if $^O eq 'MSWin32'
+        or $^O eq 'VMS'
+        or $] < 5.008008
+        or !$Config{d_fchmod}
+        or !$Config{d_fchown};
+    plan tests => 4;
+}
 use File::Spec::Functions;
 
 # Replace the directory make_path has just created with a symlink, as a
@@ -18,15 +28,6 @@ BEGIN {
 }
 
 use File::Path qw(make_path remove_tree);
-
-plan skip_all => 'symlinks not available' unless $Config{d_symlink};
-plan skip_all => 'chmod and chown are applied by name on this platform'
-    if $^O eq 'MSWin32'
-    or $^O eq 'VMS'
-    or $] < 5.008008
-    or !$Config{d_fchmod}
-    or !$Config{d_fchown};
-plan tests => 4;
 
 my $tmp_base = catdir(
     curdir(),
