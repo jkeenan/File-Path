@@ -3,7 +3,7 @@
 
 use strict;
 
-use Test::More tests => 167;
+use Test::More tests => 170;
 use Config;
 use Fcntl ':mode';
 use lib './t';
@@ -937,6 +937,32 @@ SKIP: {
     my $group_name = (getgrgid($())[0];
     @created = mkpath($deepest, { mode => 0711, group => $group_name, error => \$error });
     is(scalar(@created), 3, "Provide valid 'group' argument: 3 subdirectories created");
+
+    cleanup_3_level_subdirs($least_deep);
+}
+
+SKIP: {
+    my $skip_count = 3;
+    skip "getpwuid() and getgrgid() not implemented on Windows", $skip_count
+        if $^O eq 'MSWin32';
+
+    # mkpath() with hashref:  case of valid group
+    my ($least_deep, $next_deepest, $deepest) =
+        create_3_level_subdirs( qw| Dvys8XIayhWF euFzmVgTd6ga WLJCOECVVI6U | );
+    my (@created, $error);
+    my @gids = getgrgid( $( );
+    my $numeric_gid;
+    for my $id (@gids) {
+        if ($id !~ m/\D/) {
+            $numeric_gid = $id;
+            last;
+        }
+    }
+    SKIP: {
+        skip "Could not find a numeric GID", 1
+            unless $numeric_gid =~ m/^\d+$/;
+        @created = mkpath($deepest, { mode => 0711, group => $numeric_gid, error => \$error });
+        is(scalar(@created), 3, "Provide valid numeric 'group' argument: 3 subdirectories created");    }
 
     cleanup_3_level_subdirs($least_deep);
 }
