@@ -41,8 +41,8 @@ The File-Path bug tracker is located at:
 
 # AUTHORS
 
-Prior authors and maintainers: Tim Bunce, Charles Bailey, and
-David Landgren (`david at landgren dot net`).
+Prior authors and maintainers: Tim Bunce, Charles Bailey, David Landgren
+(`david at landgren dot net`) and Richard Elberger (`riche at cpan dot org`).
 
 Current maintainer is James E Keenan (`jkeenan at pobox dot com`).
 
