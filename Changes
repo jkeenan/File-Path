@@ -1,8 +1,9 @@
 Revision history for Perl extension File::Path.
 
-2.21_001 Fri Dec 11 04:11:12 PM EST 2026
-    - Trial version intended to trigger CPANtesters runs on Android and
-      Solaris to explore patch to t/Path.t submitted by Chad Granum
+2.22 Sat Dec 12 06:31:30 AM EST 2026
+    - Reworks part of t/Path.t to account for CPANtesters failures on Android and
+      Solaris, reported and patched by Chad Granum with LLM assistance.  No
+      changes in functionality from 2.21.
 
 2.21 Fri Dec 11 07:05:37 AM EST 2026
     - Addressed 4 security/platform vulnerabilities reported by CPAN security
