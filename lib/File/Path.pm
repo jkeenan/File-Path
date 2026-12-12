@@ -1334,6 +1334,8 @@ Contributors to File::Path, in alphabetical order by first name.
 
 =item <F<bulkdd@cpan.org>>
 
+=item Chad Granum <exodist7@gmail.com>
+
 =item Charlie Gonzalez <F<itcharlie@cpan.org>>
 
 =item Craig A. Berry <F<craigberry@mac.com>>
@@ -1341,6 +1343,8 @@ Contributors to File::Path, in alphabetical order by first name.
 =item James E Keenan <F<jkeenan@pobox.com>>
 
 =item John Lightsey <F<john@perlsec.org>>
+
+=item Mohammad S Anwar F<mohammad.anwar@yahoo.com>
 
 =item Nigel Horne <F<njh@bandsman.co.uk>>
 
