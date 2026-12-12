@@ -18,7 +18,7 @@ BEGIN {
 
 use Exporter ();
 use vars qw($VERSION @ISA @EXPORT @EXPORT_OK);
-$VERSION   = '2.22';
+$VERSION   = '2.23';
 $VERSION   = eval $VERSION;
 @ISA       = qw(Exporter);
 @EXPORT    = qw(mkpath rmtree);
@@ -727,7 +727,7 @@ File::Path - Create or remove directory trees
 
 =head1 VERSION
 
-2.22 - released December 12 2026.
+2.23 - released December 12 2026.
 
 =head1 SYNOPSIS
 
