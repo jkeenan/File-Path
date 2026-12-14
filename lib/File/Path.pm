@@ -44,13 +44,13 @@ BEGIN {
   # on a FIFO; Fcntl constants this platform does not define are left out.
   my $flags = 0;
   local ( $@, $SIG{__DIE__} );
-  if ( eval { require Fcntl; 1 } ) {
-    for my $name (qw(O_RDONLY O_NONBLOCK O_NOFOLLOW O_DIRECTORY)) {
-      no strict 'refs';
-      my $value = eval { &{"Fcntl::$name"}() };
-      $flags |= $value if $value;
-    }
-  }
+#  if ( eval { require Fcntl; 1 } ) {
+#    for my $name (qw(O_RDONLY O_NONBLOCK O_NOFOLLOW O_DIRECTORY)) {
+#      no strict 'refs';
+#      my $value = eval { &{"Fcntl::$name"}() };
+#      $flags |= $value if $value;
+#    }
+#  }
   *_OPEN_DIR_FLAGS = do { my $f = $flags; sub () { $f } };
 }
 
