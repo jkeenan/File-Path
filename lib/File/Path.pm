@@ -1344,11 +1344,13 @@ Contributors to File::Path, in alphabetical order by first name.
 
 =item John Lightsey <F<john@perlsec.org>>
 
-=item Mohammad S Anwar F<mohammad.anwar@yahoo.com>
+=item Mohammad S Anwar <F<mohammad.anwar@yahoo.com>>
 
 =item Nigel Horne <F<njh@bandsman.co.uk>>
 
-=item Richard Elberger <F<riche@cpan.org>>
+=item Peter J Acklam <F<pjacklam@online.no>>
+
+=item Richard Elberger <Friche@cpan.org>>
 
 =item Ryan Yee <F<ryee@cpan.org>>
 
