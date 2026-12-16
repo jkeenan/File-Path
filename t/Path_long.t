@@ -24,8 +24,8 @@ undef $err;
 
 remove_tree($tmp_base);
 
-SKIP: {
-    skip "Not Linux", 6 unless $^O eq 'linux';
+#SKIP: {
+#    skip "Not Linux", 6 unless $^O eq 'linux';
 
     # Modification of one-liner provided by submitter
 
@@ -37,6 +37,9 @@ SKIP: {
     make_path($tmp_base);
     my $long = join '/', $tmp_base, ('a') x 32000;
 
+    my $path_max = POSIX::pathconf( ".", &POSIX::_PC_PATH_MAX ) || 'undefined';
+    note("PC_PATH_MAX on this filesystem is: $path_max");
+
     make_path( $long, { error => \my $err } );
 
     # $err is a reference to an array of hash references
@@ -45,7 +48,7 @@ SKIP: {
     # 'File name too long'
 
     my $expected_msg = 'File name too long';
-    is( scalar @{$err}, 1, 'One error for an over-long path' );
+    is( scalar @{$err}, 1, 'Recorded one error for an over-long path');
     my $error_ref = $err->[0];
     is(ref $error_ref, 'HASH', 'That one error is a hash reference');
     my @keys = keys %{$error_ref};
@@ -66,6 +69,6 @@ SKIP: {
 
     undef $err;
     remove_tree($tmp_base);
-}
+#}
 
 done_testing();
