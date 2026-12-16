@@ -2,6 +2,7 @@ use strict;
 use Test::More;
 use File::Path qw(make_path remove_tree);
 use File::Spec::Functions;
+use POSIX qw( pathconf );
 
 my $tmp_base = catdir(
     curdir(),
