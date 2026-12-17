@@ -2,7 +2,7 @@ use strict;
 use Test::More;
 use File::Path qw(make_path remove_tree);
 use File::Spec::Functions;
-use POSIX qw( pathconf );
+use POSIX qw();
 
 my $tmp_base = catdir(
     curdir(),
@@ -15,6 +15,7 @@ $! = 0;
 -d $long;
 plan skip_all => 'over-long paths do not fail with ENAMETOOLONG here'
     unless $!{ENAMETOOLONG};
+# Above means all tests are skipped on MSWin32.
 
 make_path($tmp_base);
 make_path( $long, { error => \my $err } );
