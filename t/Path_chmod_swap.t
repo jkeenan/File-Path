@@ -55,7 +55,7 @@ close $fh;
 chmod 0600, $victim;
 
 SKIP: {
-    skip, "Not relevant on Cygwin with 'noacl' mount option", 4
+    skip "Not relevant on Cygwin with 'noacl' mount option", 4
         if ($^O eq 'cygwin' and $cygwin_with_noacl_mount_option);
 
     my $dir = catdir( $tmp_base, 'plain' );
