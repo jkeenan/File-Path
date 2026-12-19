@@ -1,5 +1,12 @@
 Revision history for Perl extension File::Path.
 
+2.24 Sat Dec 19 06:20:14 AM EST 2026
+    - Test changes only; no changes in functionality since 2.23
+    - Changes in t/Path_chmod_swap.t when run on Cygwin, per feedback from
+      Peter J Acklam.
+    - Changes in t/Path_long.t due to doubts about viability of testing memory
+      usage.
+
 2.23_001 Thu Dec 17 07:39:32 AM EST 2026
     - Development release issued for the purpose of getting CPANtesters
       feedback on changes in:

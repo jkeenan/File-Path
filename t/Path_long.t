@@ -45,7 +45,7 @@ remove_tree($tmp_base);
 
     # $err is a reference to an array of hash references
     # The array contains only one element: a reference to a hash
-    # whose key should be '$long' and whose value (at least on Linux) should be 
+    # whose key should be '$long' and whose value (at least on Linux) should be
     # 'File name too long'
 
     my $expected_msg = 'File name too long';
