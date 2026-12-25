@@ -1352,6 +1352,8 @@ Contributors to File::Path, in alphabetical order by first name.
 
 =item Richard Elberger <Friche@cpan.org>>
 
+=item Robert <F<rbrt@pobox.com>>
+
 =item Ryan Yee <F<ryee@cpan.org>>
 
 =item Skye Shaw <F<shaw@cpan.org>>

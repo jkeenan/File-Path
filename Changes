@@ -1,5 +1,10 @@
 Revision history for Perl extension File::Path.
 
+2.24_001 Fri Dec 25 07:24:27 AM EST 2026
+    - Development release issued for the purpose of getting CPANtesters
+      feedback on changes in https://github.com/jkeenan/File-Path/pull/23,
+      submitted by Robert.
+
 2.24 Sat Dec 19 06:20:14 AM EST 2026
     - Test changes only; no changes in functionality since 2.23
     - Changes in t/Path_chmod_swap.t when run on Cygwin, per feedback from
